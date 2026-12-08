@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ group.group_name }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('groups.index') }}" class="text-decoration-none">&larr; All groups</a>
+<h1 class="h3 mt-2">{{ group.group_name }}</h1>
+<p class="text-muted mb-1">{{ group.description or "" }}</p>
+<p>Invite code: <code>{{ group.invite_code }}</code> · Your role: <strong>{{ "Owner" if is_owner else "Member" }}</strong></p>
+
+{% if is_owner %}
+<form method="post" action="{{ url_for('groups.add_member', group_id=group.group_id) }}" class="row g-2 mb-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="col-sm-8"><input class="form-control" type="email" name="email" required
+         placeholder="Add a registered user by email" aria-label="Member email"></div>
+  <div class="col-sm-4"><button class="btn btn-primary w-100">Add member</button></div>
+</form>
+{% endif %}
+
+<div class="table-responsive"><table class="table bg-white align-middle">
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th>{% if is_owner %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td>{{ m.user.full_name }}</td>
+      <td>{{ m.user.email }}</td>
+      <td>{{ m.role }}</td>
+      <td>{{ m.joined_at.strftime("%Y-%m-%d") }}</td>
+      {% if is_owner %}
+      <td class="text-end">
+        {% if m.role != "owner" %}
+        <form class="d-inline" method="post" action="{{ url_for('groups.promote_member', group_id=group.group_id, target_user_id=m.user_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-sm btn-outline-primary">Make owner</button>
+        </form>
+        {% endif %}
+        <form class="d-inline" method="post" action="{{ url_for('groups.remove_member', group_id=group.group_id, target_user_id=m.user_id) }}"
+              onsubmit="return confirm('Remove this member? Their past expenses are kept.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

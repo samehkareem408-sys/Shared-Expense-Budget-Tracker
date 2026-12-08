@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Budget spending{% endblock %}
+{% block content %}
+<a href="{{ url_for('budget.list_budgets') }}" class="text-decoration-none">← All budgets</a>
+<div class="d-flex justify-content-between align-items-start mt-3 mb-4">
+  <div><h1 class="h3 mb-1">{{ budget.budget_name }}</h1><p class="text-muted">{{ budget.group.group_name }} · {{ budget.start_date }} to {{ budget.end_date }}</p></div>
+  {% if summary.is_over_budget %}<span class="badge text-bg-danger">Over budget</span>
+  {% elif summary.threshold_reached %}<span class="badge text-bg-warning">Warning threshold reached</span>
+  {% else %}<span class="badge text-bg-success">Within budget</span>{% endif %}
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="metric-card"><div class="text-muted small">Budget limit</div><div class="metric-value">{{ budget.group.currency_code }} {{ "%.2f"|format(budget.limit_amount) }}</div></div></div>
+  <div class="col-md-4"><div class="metric-card"><div class="text-muted small">Total spending</div><div class="metric-value">{{ budget.group.currency_code }} {{ "%.2f"|format(summary.spent) }}</div></div></div>
+  <div class="col-md-4"><div class="metric-card"><div class="text-muted small">Remaining budget</div><div class="metric-value {% if summary.remaining < 0 %}text-danger{% else %}text-success{% endif %}">{{ budget.group.currency_code }} {{ "%.2f"|format(summary.remaining) }}</div></div></div>
+</div>
+<div class="card shadow-sm mb-4"><div class="card-body p-4">
+  <div class="d-flex justify-content-between mb-2"><strong>Budget usage</strong><strong>{{ "%.1f"|format(summary.percentage_used) }}%</strong></div>
+  <div class="progress" role="progressbar" aria-valuenow="{{ summary.percentage_used }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar {% if summary.is_over_budget %}bg-danger{% elif summary.threshold_reached %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ [summary.percentage_used, 100]|min }}%"></div>
+  </div>
+  <p class="text-muted small mt-2 mb-0">Warning is configured at {{ budget.threshold_percent }}%. Spending is calculated from expenses in this group whose dates fall within the budget period.</p>
+</div></div>
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h2 class="h5">Budget notifications</h2>
+  {% if notifications %}
+    {% for notification in notifications %}
+      <div class="alert alert-warning mb-2"><div>{{ notification.message }}</div><small class="text-muted">{{ notification.created_at.strftime("%Y-%m-%d %H:%M") }}</small></div>
+    {% endfor %}
+  {% else %}<p class="text-muted mb-0">No budget warnings for you.</p>{% endif %}
+</div></div>
+{% endblock %}

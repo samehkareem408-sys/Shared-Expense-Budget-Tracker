@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h3 mb-1">Budgets</h1><p class="text-muted mb-0">Spending limits for your groups.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('budget.create_budget') }}">+ Create budget</a>
+</div>
+{% if budgets %}
+<div class="row g-3">
+  {% for budget in budgets %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">{{ budget.budget_name }}</h2>
+      <p class="text-muted small">{{ budget.group.group_name }} · {{ budget.start_date }} to {{ budget.end_date }}</p>
+      <p class="mb-3">Limit: <strong>{{ budget.group.currency_code }} {{ "%.2f"|format(budget.limit_amount) }}</strong></p>
+      <a href="{{ url_for('budget.budget_detail', budget_id=budget.budget_id) }}" class="btn btn-outline-primary btn-sm">View spending</a>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state text-center p-5">
+  <h2 class="h5">No budgets yet</h2>
+  <p class="text-muted">Create a budget to start tracking group spending.</p>
+  <a class="btn btn-primary" href="{{ url_for('budget.create_budget') }}">Create your first budget</a>
+</div>
+{% endif %}
+{% endblock %}

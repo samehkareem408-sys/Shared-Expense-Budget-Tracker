@@ -1,0 +1,8 @@
+body { background: #f5f7fb; color: #182433; }
+.sw-nav { background: #16304f; }
+.card, .metric-card { border: 1px solid #e7ebf1; border-radius: 14px; }
+.metric-card { background: #fff; padding: 22px; height: 100%; box-shadow: 0 2px 10px rgba(20, 35, 55, .04); }
+.metric-value { font-size: 1.55rem; font-weight: 700; margin-top: 8px; }
+.empty-state { background: #fff; border: 1px dashed #cbd5e1; border-radius: 16px; }
+.progress { height: 14px; border-radius: 20px; background: #e9edf3; }
+.auth-box { max-width: 420px; margin: 40px auto; }
