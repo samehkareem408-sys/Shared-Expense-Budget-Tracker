@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Add expense{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Add expense</h1>
+<form method="get" class="mb-3">
+  <label class="form-label" for="group">Group</label>
+  <div class="input-group">
+    <select class="form-select" name="group_id" id="group" onchange="this.form.submit()">
+      {% for g in groups %}
+      <option value="{{ g.group_id }}" {% if g.group_id == group_id %}selected{% endif %}>{{ g.group_name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-secondary">Change</button>
+  </div>
+</form>
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="group_id" value="{{ group_id }}">
+  <div class="row g-3 mb-3">
+    <div class="col-12"><label class="form-label" for="title">Title</label>
+      <input class="form-control" id="title" name="title" maxlength="120" value="{{ form.get('title', '') }}"></div>
+    <div class="col-sm-6"><label class="form-label" for="amount">Amount</label>
+      <input class="form-control" id="amount" name="amount" inputmode="decimal" value="{{ form.get('amount', '') }}"></div>
+    <div class="col-sm-6"><label class="form-label" for="paid_by">Paid by</label>
+      <select class="form-select" id="paid_by" name="paid_by">
+        {% for m in members %}
+        <option value="{{ m.user_id }}" {% if form.get('paid_by') == m.user_id|string %}selected{% endif %}>{{ m.user.full_name }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-sm-6"><label class="form-label" for="expense_date">Date</label>
+      <input class="form-control" type="date" id="expense_date" name="expense_date" value="{{ form.get('expense_date', '') }}"></div>
+    <div class="col-sm-6"><label class="form-label" for="category_id">Category</label>
+      <select class="form-select" id="category_id" name="category_id">
+        <option value="">Select category</option>
+        {% for c in categories %}
+        <option value="{{ c.category_id }}" {% if form.get('category_id') == c.category_id|string %}selected{% endif %}>{{ c.category_name }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-12"><label class="form-label" for="notes">Notes (optional)</label>
+      <textarea class="form-control" id="notes" name="notes" rows="2" maxlength="1000">{{ form.get('notes', '') }}</textarea></div>
+  </div>
+  {% include "expenses/_split_fields.html" %}
+  <button class="btn btn-primary mb-4">Save expense</button>
+</form>
+{% endblock %}

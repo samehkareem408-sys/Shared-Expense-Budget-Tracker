@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Groups{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Groups</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">Create a group</h2>
+    <form method="post" action="{{ url_for('groups.create_group') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="mb-2"><label class="form-label" for="name">Group name</label>
+        <input class="form-control" id="name" name="name" maxlength="100" required placeholder="e.g. Apartment"></div>
+      <div class="mb-2"><label class="form-label" for="description">Description (optional)</label>
+        <input class="form-control" id="description" name="description" maxlength="255"></div>
+      <button class="btn btn-primary">Create group</button>
+    </form>
+  </div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">Join with an invite code</h2>
+    <form method="post" action="{{ url_for('groups.join_group') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="mb-2"><label class="form-label" for="invite_code">Invite code</label>
+        <input class="form-control text-uppercase" id="invite_code" name="invite_code" required placeholder="e.g. A1B2C3D4"></div>
+      <button class="btn btn-primary">Join group</button>
+    </form>
+  </div></div></div>
+</div>
+
+<h2 class="h5">Your groups</h2>
+{% if groups %}
+<div class="table-responsive"><table class="table bg-white align-middle">
+  <thead><tr><th>Name</th><th>Description</th><th>Invite code</th><th></th></tr></thead>
+  <tbody>
+  {% for g in groups %}
+    <tr>
+      <td>{{ g.group_name }}</td>
+      <td>{{ g.description or "-" }}</td>
+      <td><code>{{ g.invite_code }}</code></td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('groups.members', group_id=g.group_id) }}">Members</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="empty-state text-center p-4 text-muted">You are not in any group yet. Create one or join with an invite code.</div>
+{% endif %}
+{% endblock %}

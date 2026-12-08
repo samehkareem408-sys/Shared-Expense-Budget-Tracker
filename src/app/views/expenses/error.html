@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="alert alert-warning" role="alert">{{ message }}</div>
+{% if has_endpoint('groups.index') %}<a class="btn btn-primary" href="{{ url_for('groups.index') }}">Go to groups</a>{% endif %}
+{% endblock %}

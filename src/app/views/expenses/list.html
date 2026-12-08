@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Expenses</h1>
+  <a class="btn btn-primary" href="{{ url_for('expense.add_expense', group_id=group_id) }}">+ Add expense</a>
+</div>
+<form method="get" class="mb-3" style="max-width: 360px">
+  <label class="form-label" for="group">Group</label>
+  <select class="form-select" name="group_id" id="group" onchange="this.form.submit()">
+    {% for g in groups %}
+    <option value="{{ g.group_id }}" {% if g.group_id == group_id %}selected{% endif %}>{{ g.group_name }}</option>
+    {% endfor %}
+  </select>
+</form>
+{% if expenses %}
+<div class="table-responsive"><table class="table bg-white align-middle">
+  <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Paid by</th><th class="text-end">Amount</th></tr></thead>
+  <tbody>
+  {% for e in expenses %}
+    <tr>
+      <td>{{ e.expense_date }}</td>
+      <td><a href="{{ url_for('expense.show_expense', expense_id=e.expense_id) }}">{{ e.title }}</a></td>
+      <td>{{ e.category.category_name }}</td>
+      <td>{{ e.payer.full_name }}</td>
+      <td class="text-end">{{ '%.2f'|format(e.amount) }} {{ e.group.currency_code }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="empty-state text-center p-4 text-muted">No expenses in this group yet.</div>
+{% endif %}
+{% endblock %}

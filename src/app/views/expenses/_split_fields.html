@@ -1,0 +1,57 @@
+<fieldset class="mb-3">
+  <legend class="fs-5">Split between</legend>
+  <div class="mb-2">
+    {% for value, label in [('equal', 'Equal split'), ('custom', 'Custom amounts')] %}
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="split_method" id="m_{{ value }}"
+             value="{{ value }}" {% if form.get('split_method') == value %}checked{% endif %}>
+      <label class="form-check-label" for="m_{{ value }}">{{ label }}</label>
+    </div>
+    {% endfor %}
+  </div>
+  <ul class="list-group">
+    {% for m in members %}
+    <li class="list-group-item d-flex align-items-center gap-3">
+      <input class="form-check-input participant" type="checkbox" name="participants"
+             id="p_{{ m.user_id }}" value="{{ m.user_id }}"
+             {% if m.user_id in selected %}checked{% endif %}>
+      <label class="flex-grow-1" for="p_{{ m.user_id }}">{{ m.user.full_name }}</label>
+      <input class="form-control share" style="max-width:140px" inputmode="decimal"
+             name="share_{{ m.user_id }}" value="{{ form.get('share_%d' % m.user_id, '') }}"
+             aria-label="Share for {{ m.user.full_name }}" placeholder="0.00">
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="form-text" id="summary" aria-live="polite"></div>
+</fieldset>
+<script>
+(function () {
+  // Preview only: the server recalculates and validates every share.
+  const total = () => {
+    const field = document.getElementById("amount");
+    return Math.round(parseFloat(field.value || field.dataset.amount || 0) * 100) || 0;
+  };
+  function refresh() {
+    const equal = document.getElementById("m_equal").checked;
+    const rows = [...document.querySelectorAll(".participant")].map(box =>
+      ({box, input: box.closest("li").querySelector(".share"), id: Number(box.value)}));
+    const chosen = rows.filter(r => r.box.checked).sort((a, b) => a.id - b.id);
+    const cents = total();
+    let sum = 0;
+    rows.forEach(r => { r.input.readOnly = equal; r.input.disabled = !r.box.checked;
+                        if (!r.box.checked) r.input.value = ""; });
+    chosen.forEach((r, i) => {
+      if (equal) {
+        const share = Math.floor(cents / chosen.length) + (i < cents % chosen.length ? 1 : 0);
+        r.input.value = cents ? (share / 100).toFixed(2) : "";
+      }
+      sum += Math.round(parseFloat(r.input.value || 0) * 100);
+    });
+    document.getElementById("summary").textContent =
+      `Allocated ${(sum / 100).toFixed(2)} of ${(cents / 100).toFixed(2)}`;
+  }
+  document.addEventListener("input", refresh);
+  document.addEventListener("change", refresh);
+  document.addEventListener("DOMContentLoaded", refresh);
+})();
+</script>

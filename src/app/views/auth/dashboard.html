@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Welcome, {{ user.full_name }}</h1>
+<p class="text-muted">{{ user.email }}</p>
+<div class="row g-3 mt-2">
+  {% for endpoint, label, text in [
+      ('groups.index', 'Groups', 'Create a group, join with an invite code, manage members.'),
+      ('expense.list_expenses', 'Expenses', 'Record shared expenses and split them.'),
+      ('budget.list_budgets', 'Budgets', 'Set spending limits and track usage.')] %}
+    {% if has_endpoint(endpoint) %}
+    <div class="col-md-4"><a class="text-decoration-none text-reset" href="{{ url_for(endpoint) }}">
+      <div class="metric-card"><div class="fw-bold">{{ label }}</div>
+        <div class="text-muted small mt-1">{{ text }}</div></div></a></div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

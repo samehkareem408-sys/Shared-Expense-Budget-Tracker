@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ expense.title }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ expense.title }}</h1>
+<p class="text-muted">{{ expense.group.group_name }} · {{ expense.category.category_name }} · {{ expense.expense_date }}</p>
+<p><strong>{{ '%.2f'|format(expense.amount) }} {{ expense.group.currency_code }}</strong> paid by {{ expense.payer.full_name }} ({{ expense.split_method }} split)</p>
+{% if expense.notes %}<p>{{ expense.notes }}</p>{% endif %}
+<table class="table bg-white">
+  <thead><tr><th>Member</th><th class="text-end">Share ({{ expense.group.currency_code }})</th></tr></thead>
+  <tbody>
+    {% for s in expense.shares %}
+    <tr><td>{{ s.user.full_name }}</td><td class="text-end">{{ '%.2f'|format(s.share_amount) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-primary" href="{{ url_for('expense.split_expense', expense_id=expense.expense_id) }}">Change split</a>
+<a class="btn btn-outline-secondary" href="{{ url_for('expense.add_expense', group_id=expense.group_id) }}">Add another</a>
+<a class="btn btn-link" href="{{ url_for('expense.list_expenses', group_id=expense.group_id) }}">All expenses</a>
+{% endblock %}
